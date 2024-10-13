@@ -1,0 +1,68 @@
+<?php
+
+include_once APPPATH . 'entities/Entity.php';
+
+class EiOrdemServicoProfissional extends Entity
+{
+    protected $casts = [
+        'id' => 'int',
+        'id_os_escola' => 'int',
+        'id_usuario' => 'int',
+        'id_supervisor' => '?int',
+        'id_usuario_sub1' => '?int',
+        'data_substituicao1' => '?date',
+        'id_usuario_sub2' => '?int',
+        'data_substituicao2' => '?date',
+        'id_departamento' => '?int',
+        'id_area' => '?int',
+        'id_setor' => '?int',
+        'id_cargo' => '?int',
+        'id_funcao' => '?int',
+        'municipio' => '?string',
+        'valor_hora' => '?float',
+        'qtde_dias' => '?float',
+        'qtde_semanas' => '?int',
+        'horas_diarias' => '?float',
+        'horas_semanais' => '?float',
+        'horas_mensais' => '?float',
+        'horas_semestre' => '?float',
+        'desconto_mensal_1' => 'float',
+        'desconto_mensal_2' => 'float',
+        'desconto_mensal_3' => 'float',
+        'desconto_mensal_4' => 'float',
+        'desconto_mensal_5' => 'float',
+        'valor_hora_operacional' => '?float',
+        'valor_hora_operacional_2' => '?float',
+        'valor_hora_operacional_3' => '?float',
+        'valor_mensal_1' => '?float',
+        'valor_mensal_2' => '?float',
+        'valor_mensal_3' => '?float',
+        'valor_mensal_4' => '?float',
+        'valor_mensal_5' => '?float',
+        'valor_mensal_6' => '?float',
+        'desconto_mensal_6' => 'float',
+        'valor_hora_mensal' => '?float',
+        'desconto_mensal_sub1_1' => 'float',
+        'desconto_mensal_sub1_2' => 'float',
+        'desconto_mensal_sub1_3' => 'float',
+        'desconto_mensal_sub1_4' => 'float',
+        'desconto_mensal_sub1_5' => 'float',
+        'desconto_mensal_sub1_6' => 'float',
+        'desconto_mensal_sub2_1' => 'float',
+        'desconto_mensal_sub2_2' => 'float',
+        'desconto_mensal_sub2_3' => 'float',
+        'desconto_mensal_sub2_4' => 'float',
+        'desconto_mensal_sub2_5' => 'float',
+        'desconto_mensal_sub2_6' => 'float',
+        'horas_mensais_custo' => '?time',
+        'horas_mensais_custo_2' => '?time',
+        'horas_mensais_custo_3' => '?time',
+        'data_inicio_contrato' => '?date',
+        'data_termino_contrato' => '?date',
+        'pagamento_inicio' => '?float',
+        'pagamento_reajuste' => '?float',
+    ];
+
+    //--------------------------------------------------------------------
+
+}

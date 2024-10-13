@@ -1,0 +1,17 @@
+<?php
+
+include_once APPPATH . 'entities/Entity.php';
+
+class PesquisaAlternativa extends Entity
+{
+    protected $casts = [
+        'id' => 'int',
+        'id_modelo' => 'int',
+        'id_pergunta' => '?int',
+        'alternativa' => 'string',
+        'peso' => 'int',
+    ];
+
+    //--------------------------------------------------------------------
+
+}

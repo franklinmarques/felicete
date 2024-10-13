@@ -1,0 +1,570 @@
+<?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Auth
+{
+
+    private static $salt = '@#d13g0tr1nd4d3!';
+    private static $emailSystem = 'sistema@rhsuite.com.br';
+    private static $emailAdmin = 'mhffortes@hotmail.com';
+    private static $emailContact = 'contato@peoplenetcorp.com.br';
+    private $_CI;
+    private $erro;
+
+    //--------------------------------------------------------------------
+
+    public function __construct()
+    {
+        $this->_CI = &get_instance();
+
+        log_message('info', 'Auth Class Initialized');
+    }
+
+    //--------------------------------------------------------------------
+
+    public function validate($data = [])
+    {
+        if ($this->_CI->load->is_loaded('form_validation') == false) {
+            $this->_CI->load->library('form_validation');
+        }
+
+        $this->_CI->form_validation->set_data($data);
+
+        $this->_CI->form_validation->set_rules('email', 'E-mail', 'required|valid_email|max_length[255]');
+
+        if (array_key_exists('senha', $data)) {
+            $this->_CI->form_validation->set_rules('senha', 'Senha', 'required|max_length[255]');
+        }
+
+        $retorno = $this->_CI->form_validation->run();
+
+        if ($retorno == false) {
+            $this->erro = $this->_CI->form_validation->error_string();
+        }
+
+        return $retorno;
+    }
+
+    //--------------------------------------------------------------------
+
+    public function getUsuario($email, $senha = null)
+    {
+        $row = $this->_CI->db
+            ->where(['email' => $email, 'senha' => $senha])
+            ->get('usuarios')
+            ->row();
+
+        if (empty($row)) {
+            $row = $this->_CI->db
+                ->select('a.*, b.url, b.cabecalho', false)
+                ->select("IF(a.nivel_acesso = 'E', 'candidato_externo', 'candidato') AS tipo", false)
+                ->select('NULL AS hash_acesso', false)
+                ->join('usuarios b', 'b.id = a.id_empresa')
+                ->where(['a.email' => $email, 'a.senha' => $senha])
+                ->get('recrutamento_usuarios a')
+                ->row();
+        }
+
+        if (empty($row)) {
+            $row = $this->_CI->db
+                ->select('a.*, b.id AS id_empresa, b.url, b.cabecalho', false)
+                ->select("'cliente' AS tipo, NULL AS nivel_acesso, NULL AS hash_acesso", false)
+                ->join('usuarios b', 'b.id = a.id_empresa')
+                ->where(['a.email' => $email, 'a.senha' => $senha])
+                ->get('ead_clientes a')
+                ->row();
+        }
+
+        if (empty($row)) {
+            $row = $this->_CI->db
+                ->select('a.*, b.id AS id_empresa, b.url, b.cabecalho', false)
+                ->select("'candidato_externo' AS tipo, NULL AS nivel_acesso, NULL AS hash_acesso", false)
+                ->join('usuarios b', 'b.id = a.id_empresa')
+                ->where(['a.email' => $email, 'a.senha' => $senha])
+                ->get('candidatos a')
+                ->row();
+        }
+
+        if ($row) {
+            return $row;
+        }
+
+        return false;
+    }
+
+    //--------------------------------------------------------------------
+
+    public function getUsuarioByEmail($email)
+    {
+        $row = $this->_CI->db
+            ->where('email', $email)
+            ->get('usuarios')
+            ->row();
+
+        if (empty($row)) {
+            $row = $this->_CI->db
+                ->select('a.*, b.url, b.cabecalho', false)
+                ->select("IF(a.nivel_acesso = 'E', 'candidato_externo', 'candidato') AS tipo", false)
+                ->select('NULL AS hash_acesso', false)
+                ->join('usuarios b', 'b.id = a.id_empresa')
+                ->where('a.email', $email)
+                ->get('recrutamento_usuarios a')
+                ->row();
+        }
+
+        if (empty($row)) {
+            $row = $this->_CI->db
+                ->select('a.*, b.id AS id_empresa, b.url, b.cabecalho', false)
+                ->select("'cliente' AS tipo, NULL AS nivel_acesso, NULL AS hash_acesso", false)
+                ->join('usuarios b', 'b.id = a.id_empresa')
+                ->where('a.email', $email)
+                ->get('ead_clientes a')
+                ->row();
+        }
+
+        if (empty($row)) {
+            $row = $this->_CI->db
+                ->select('a.*, b.id AS id_empresa, b.url, b.cabecalho', false)
+                ->select("'candidato_externo' AS tipo, NULL AS nivel_acesso, NULL AS hash_acesso", false)
+                ->join('usuarios b', 'b.id = a.id_empresa')
+                ->where('a.email', $email)
+                ->get('candidatos a')
+                ->row();
+        }
+
+        if ($row) {
+            return $row;
+        }
+
+        return false;
+    }
+
+    //--------------------------------------------------------------------
+
+    public function getUsuarioByToken($token)
+    {
+        $row = $this->_CI->db
+            ->where('token', $token)
+            ->get('usuarios')
+            ->row();
+
+        if (empty($row)) {
+            $row = $this->_CI->db
+                ->select('a.*, b.url, b.cabecalho, b.foto', false)
+                ->select("IF(a.nivel_acesso = 'E', 'candidato_externo', 'candidato') AS tipo", false)
+                ->select('NULL AS hash_acesso', false)
+                ->join('usuarios b', 'b.id = a.id_empresa')
+                ->where('a.token', $token)
+                ->get('recrutamento_usuarios a')
+                ->row();
+        }
+
+        if (empty($row)) {
+            $row = $this->_CI->db
+                ->select('a.*, b.id AS id_empresa, b.url, b.cabecalho, b.foto', false)
+                ->select("'cliente' AS tipo, NULL AS nivel_acesso, NULL AS hash_acesso", false)
+                ->join('usuarios b', 'b.id = a.id_empresa')
+                ->where('a.token', $token)
+                ->get('ead_clientes a')
+                ->row();
+        }
+
+        if (empty($row)) {
+            $row = $this->_CI->db
+                ->select('a.*, b.id AS id_empresa, b.url, b.cabecalho, b.foto', false)
+                ->select("'candidato_externo' AS tipo, NULL AS nivel_acesso, NULL AS hash_acesso", false)
+                ->join('usuarios b', 'b.id = a.id_empresa')
+                ->where('a.token', $token)
+                ->get('candidatos a')
+                ->row();
+        }
+
+        if ($row) {
+            return $row;
+        }
+
+        return false;
+    }
+
+    //--------------------------------------------------------------------
+
+    public function updateUsuario($email = null, $tipo = null, $data = [])
+    {
+        $email = $this->_CI->session->userdata('email') ?: $email;
+        $tipo = $this->_CI->session->userdata('tipo') ?: $tipo;
+
+        $usuario = $this->getUsuarioByEmail($email);
+        if (empty($usuario) or (!empty($usuario->tipo) and $usuario->tipo != $tipo)) {
+            $this->erro = 'Usuário não encontrado';
+            return false;
+        }
+
+        switch ($tipo) {
+            case 'candidato':
+                $tableName = 'recrutamento_usuarios';
+                break;
+            case 'candidato_externo':
+                if ($usuario->nivel_acesso == 'E') {
+                    $tableName = 'recrutamento_usuarios';
+                } else {
+                    $tableName = 'candidatos';
+                }
+                break;
+            case 'cliente':
+                $tableName = 'ead_clientes';
+                break;
+            default:
+                $tableName = 'usuarios';
+                $data['data_editado'] = $data['data_edicao'];
+                unset($data['data_edicao']);
+        }
+
+        if ($this->_CI->db->update($tableName, $data, ['email' => $email]) == false) {
+            $this->erro = 'Erro ao atualizar dados do usuário';
+            return false;
+        }
+
+        return true;
+    }
+
+    //--------------------------------------------------------------------
+
+    public function encryptPassword($humanPassword = '')
+    {
+        return strlen($humanPassword) > 0 ? md5(self::$salt . $humanPassword) : '';
+    }
+
+    //--------------------------------------------------------------------
+
+    public function login($data = [])
+    {
+        $email = $data['email'] ?? '';
+        $senha = $data['senha'] ?? '';
+
+        $usuario = $this->getUsuario($email, $senha);
+
+        if (!$usuario) {
+            $this->erro = 'Nome de usuário/senha inválidos';
+            return false;
+        }
+
+        $empresa = $usuario->id_empresa ? $this->_CI->db->where('id', $usuario->id_empresa)->get('usuarios')->row() : $usuario;
+
+        if (!$empresa) {
+            $this->erro = 'Empresa não encontrada';
+            return false;
+        }
+
+        if ($usuario->status == 5 || $empresa->status == 5) {
+            if ($usuario->id_empresa) {
+                $this->erro = 'Acesso inativo temporariamente.<br/>Favor contatar o gestor da plataforma.<br/>E-mail: <a href="' . $empresa->email . '">' . $empresa->email . '</a>';
+            } else {
+                $this->erro = 'Acesso inativo temporariamente.<br/>Favor contatar o administrador da plataforma.<br/>E-mail: <a href="contato@peoplenetcorp.com.br">contato@peoplenetcorp.com.br</a>';
+            }
+            return false;
+        }
+
+        if ($usuario->id_empresa) {
+            $usuario->url = $usuario->url ?: $empresa->url;
+
+            if (strlen($usuario->foto) > 0) {
+                $usuario->cabecalho = $empresa->cabecalho;
+                $usuario->logomarca = $usuario->foto;
+            } else {
+                $sistema = $this->_CI->db->where('email', self::$emailAdmin)->get('usuarios')->row();
+                if ($sistema) {
+                    $usuario->cabecalho = $sistema->cabecalho;
+                    $usuario->logomarca = $empresa->foto;
+                }
+            }
+            if ($usuario->tipo === 'funcionario' and $usuario->nivel_acesso == NIVEL_ACESSO_PACIENTE) {
+                $profissional = $this->_CI->db->select('b.foto')
+                    ->join('usuarios b', 'b.id = a.id_profissional')
+                    ->where('a.id_empresa', $usuario->id_empresa)
+                    ->where('a.email_contato_principal', $usuario->email)
+                    ->get('icom_clientes a')
+                    ->row();
+                if (!empty($profissional->foto)) {
+                    $usuario->logomarca = $profissional->foto;
+                }
+            }
+        } else {
+            if ($usuario->tipo === 'administrador') {
+                $sistema = $this->_CI->db->where('email', self::$emailAdmin)->get('usuarios')->row();
+                if ($sistema) {
+                    $usuario->id_empresa = $sistema->id;
+                }
+            } else {
+                $usuario->id_empresa = $empresa->id;
+            }
+            $usuario->logomarca = $usuario->foto;
+        }
+
+        $ultimoLog = $this->getLastLog($usuario);
+        $this->createSession($usuario);
+        $this->createLog($ultimoLog);
+        $this->clearTempFiles();
+
+        return true;
+    }
+
+    //--------------------------------------------------------------------
+
+    public function createSession($data)
+    {
+        $this->destroySession();
+
+        $this->_CI->session->set_userdata([
+            'id' => $data->id,
+            'empresa' => $data->id_empresa,
+            'nome' => $data->nome,
+            'tipo' => $data->tipo,
+            'url' => $data->url,
+            'nivel' => $data->nivel_acesso,
+            'email' => $data->email,
+            'cabecalho' => $data->cabecalho,
+            'logomarca' => $data->logomarca,
+            'foto' => $data->foto,
+            'foto_descricao' => $data->foto_descricao ?? null,
+            'depto' => $data->id_depto ?? null,
+            'area' => $data->id_area ?? null,
+            'setor' => $data->id_setor ?? null,
+            'cargo' => $data->id_cargo ?? null,
+            'funcao' => $data->id_funcao ?? null,
+            'logado' => true,
+            'id_log' => null,
+            'hash_acesso' => $data->hash_acesso ? json_decode($data->hash_acesso, true) : [],
+            'esconder_menu' => $data->tipo == 'funcionario' && $data->nivel_acesso == NIVEL_ACESSO_PACIENTE && $data->recolher_menu,
+            'KCFINDER' => [
+                'disabled' => false,
+                'uploadURL' => "upload/{$data->id}",
+                'uploadDir' => '',
+            ],
+        ]);
+
+        $this->_CI->session->set_flashdata('scheduler', true);
+        $this->_CI->session->set_flashdata('recolher_menu', $data->recolher_menu ?? null);
+        $this->_CI->session->set_flashdata('pagina_inicial', $data->pagina_inicial ?? null);
+    }
+
+    //--------------------------------------------------------------------
+
+    public function updateSession($data)
+    {
+        if ($this->_CI->session->userdata('logado')) {
+            $this->_CI->session->set_userdata([
+                'nome' => $data->nome,
+                'tipo' => $data->tipo,
+                'nivel' => $data->nivel_acesso,
+                'email' => $data->email,
+                'cabecalho' => $data->cabecalho,
+                'logomarca' => $data->logomarca,
+                'foto' => $data->foto,
+                'foto_descricao' => $data->foto_descricao ?? null,
+                'depto' => $data->id_depto ?? null,
+                'area' => $data->id_area ?? null,
+                'setor' => $data->id_setor ?? null,
+                'cargo' => $data->id_cargo ?? null,
+                'funcao' => $data->id_funcao ?? null,
+                'hash_acesso' => $data->hash_acesso ? json_decode($data->hash_acesso, true) : [],
+            ]);
+        }
+    }
+
+    //--------------------------------------------------------------------
+
+    public function updateTokenByEmail($email)
+    {
+        $token = uniqid();
+
+        $row = $this->_CI->db
+            ->where(['email' => $email])
+            ->get('usuarios')
+            ->row();
+        if ($row) {
+            $this->_CI->db
+                ->set('token', $token)
+                ->where('email', $email)
+                ->update('usuarios');
+            return $token;
+        }
+
+        $row = $this->_CI->db
+            ->select('a.*, b.url, b.cabecalho', false)
+            ->select("IF(a.nivel_acesso = 'E', 'candidato_externo', 'candidato') AS tipo", false)
+            ->select('NULL AS hash_acesso', false)
+            ->join('usuarios b', 'b.id = a.id_empresa')
+            ->where(['a.email' => $email])
+            ->get('recrutamento_usuarios a')
+            ->row();
+        if ($row) {
+            $this->_CI->db
+                ->set('token', $token)
+                ->where('email', $email)
+                ->update('recrutamento_usuarios');
+            return $token;
+        }
+
+        $row = $this->_CI->db
+            ->select('a.*, b.id AS id_empresa, b.url, b.cabecalho', false)
+            ->select("'cliente' AS tipo, NULL AS nivel_acesso, NULL AS hash_acesso", false)
+            ->join('usuarios b', 'b.id = a.id_empresa')
+            ->where(['a.email' => $email])
+            ->get('ead_clientes a')
+            ->row();
+        if ($row) {
+            $this->_CI->db
+                ->set('token', $token)
+                ->where('email', $email)
+                ->update('ead_clientes');
+            return $token;
+        }
+
+        $row = $this->_CI->db
+            ->select('a.*, b.id AS id_empresa, b.url, b.cabecalho', false)
+            ->select("'candidato_externo' AS tipo, NULL AS nivel_acesso, NULL AS hash_acesso", false)
+            ->join('usuarios b', 'b.id = a.id_empresa')
+            ->where(['a.email' => $email])
+            ->get('candidatos a')
+            ->row();
+        if ($row) {
+            $this->_CI->db
+                ->set('token', $token)
+                ->where('email', $email)
+                ->update('candidatos');
+            return $token;
+        }
+
+        return null;
+    }
+
+    //--------------------------------------------------------------------
+
+    public function destroySession()
+    {
+        if ($this->_CI->session->userdata('logado')) {
+            $this->_CI->session->sess_destroy();
+        }
+    }
+
+    //--------------------------------------------------------------------
+
+    public function getLastLog($oldData)
+    {
+        $idUsuario = $oldData->id ?? null;
+
+        if ($this->_CI->session->userdata('logado')) {
+            return $this->_CI->db
+                ->select('id, id_usuario, endereco_ip, agente_usuario')
+                ->where('id_usuario', $idUsuario)
+                ->where('endereco_ip', $this->_CI->input->ip_address())
+                ->where('agente_usuario', $this->_CI->input->user_agent())
+                ->order_by('id', 'desc')
+                ->limit(1)
+                ->get('acesso_sistema')
+                ->row_array();
+        }
+
+        return [
+            'id' => null,
+            'id_usuario' => $idUsuario,
+            'endereco_ip' => null,
+            'agente_usuario' => null,
+        ];
+    }
+
+    //--------------------------------------------------------------------
+
+    public function createLog($oldData = [])
+    {
+        $data = [
+            'id_usuario' => $this->_CI->session->userdata('id'),
+            'tipo' => $this->_CI->session->userdata('tipo'),
+            'data_acesso' => date('Y-m-d H:i:s'),
+            'endereco_ip' => $this->_CI->input->ip_address(),
+            'agente_usuario' => $this->_CI->input->user_agent(),
+            'id_sessao' => session_id(),
+        ];
+
+        if ($data['id_usuario'] == $oldData['id_usuario'] and
+            $data['endereco_ip'] == $oldData['endereco_ip'] and
+            $data['agente_usuario'] == $oldData['agente_usuario']) {
+
+            $oldData['data_acesso'] = $data['data_acesso'];
+            $oldData['data_atualizacao'] = null;
+            $oldData['data_saida'] = null;
+            $oldData['id_sessao'] = $data['id_sessao'];
+            $this->_CI->db->update('acesso_sistema', $oldData, ['id' => $data['id_usuario']]);
+            $this->_CI->session->set_userdata('id_log', $oldData['id']);
+        } else {
+            $this->_CI->db->insert('acesso_sistema', $data);
+            $this->_CI->session->set_userdata('id_log', $this->_CI->db->insert_id());
+        }
+
+    }
+
+    //--------------------------------------------------------------------
+
+    public function finalizeLog()
+    {
+        $log = $this->_CI->db
+            ->select('id')
+            ->where('id_usuario', $this->_CI->session->userdata('id'))
+            ->order_by('id', 'desc')
+            ->get('acesso_sistema')
+            ->row();
+
+        $this->_CI->db->update('acesso_sistema', ['data_saida' => date('Y-m-d H:i:s')], ['id' => $log->id]);
+    }
+
+    //--------------------------------------------------------------------
+
+    public function clearTempFiles()
+    {
+        if ($this->_CI->session->userdata('tipo') !== 'candidato') {
+            $rows = $this->_CI->db
+                ->where('id_usuario', $this->_CI->session->userdata('id'))
+                ->get('arquivos_temp')
+                ->result();
+
+            foreach ($rows as $row) {
+                unlink($row->arquivo);
+                $this->_CI->db->where('id', $row->id)->delete('arquivos_temp');
+            }
+        }
+    }
+
+    //--------------------------------------------------------------------
+
+    public function errors()
+    {
+        return $this->erro;
+    }
+
+    //--------------------------------------------------------------------
+
+    public function logout()
+    {
+        $empresa = $this->_CI->db
+            ->select('a.url, b.url AS url_empresa', false)
+            ->join('usuarios b', "b.id = a.id_empresa AND b.id = '" . $this->_CI->session->userdata('empresa') . "'", 'left')
+            ->where('a.id', $this->_CI->session->userdata('id'))
+            ->get('usuarios a')
+            ->row();
+
+        $this->finalizeLog();
+        $this->clearTempFiles();
+        $this->destroySession();
+
+        if (!empty($empresa->url)) {
+            $this->_CI->config->set_item('index_page', $empresa->url);
+        } elseif (!empty($empresa->url_empresa)) {
+            $this->_CI->config->set_item('index_page', $empresa->url_empresa);
+        }
+
+        redirect(site_url('login'));
+    }
+
+}
+

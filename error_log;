@@ -1,0 +1,1 @@
+[05-Jul-2023 21:57:55 America/Sao_Paulo] PHP Fatal error:  Allowed memory size of 268435456 bytes exhausted (tried to allocate 20480 bytes) in /home1/abcbr304/public_html/rhsuite.com.br/angel/application/controllers/icom/Sessoes_libras.php on line 293

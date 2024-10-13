@@ -1,0 +1,23 @@
+<?php
+
+include_once APPPATH . 'entities/Entity.php';
+
+class EiSupervisor extends Entity
+{
+    protected $casts = [
+        'id' => 'int',
+        'id_usuario' => 'int',
+        'depto' => 'int',
+        'area' => 'int',
+        'setor' => 'int',
+        'ano' => 'int',
+        'semestre' => 'int',
+        'carga_horaria' => '?time',
+        'saldo_acumulado_horas' => '?string',
+        'is_coordenador' => '?int',
+        'is_supervisor' => '?int',
+    ];
+
+    //--------------------------------------------------------------------
+
+}
