@@ -5,9 +5,9 @@ RewriteRule ^(.*)$ index.php/$1 [L]
 Options -Indexes
 
 # Use PHP74 as default
-<IfModule mime_module>
-  AddHandler application/x-httpd-ea-php74___lsphp .php .php7 .phtml
-</IfModule>
+#<IfModule mime_module>
+#  AddHandler application/x-httpd-ea-php74___lsphp .php .php7 .phtml
+#</IfModule>
 
 # Use PHP71 as default
 #AddHandler application/x-httpd-php71 .php
