@@ -16,7 +16,7 @@ class RequisicaoPessoalBancoGoogle extends Entity
         'fonte_contratacao' => '?int',
         'data_captacao' => '?date',
         'data_entrevista_rh' => '?date',
-        'resultado-entrevista_rh' => '?int',
+        'resultado_entrevista_rh' => '?int',
         'data_entrevista_cliente' => '?date',
         'resultado_entrevista_cliente' => '?int',
         'status' => '?int',

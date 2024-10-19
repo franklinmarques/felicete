@@ -17,7 +17,7 @@ class Requisicao_pessoal_banco_google_model extends MY_Model
         'fonte_contratacao' => 'integer|max_length[11]',
         'data_captacao' => 'valid_date',
         'data_entrevista_rh' => 'valid_date',
-        'resultado-entrevista_rh' => 'integer|max_length[11]',
+        'resultado_entrevista_rh' => 'integer|max_length[11]',
         'data_entrevista_cliente' => 'valid_date',
         'resultado_entrevista_cliente' => 'integer|max_length[11]',
         'status' => 'integer|max_length[11]',
